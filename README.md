@@ -33,6 +33,35 @@ CarRental/
 └── Program.cs        Démarrage de l'application
 ```
 
+## Aperçu
+
+### Tableau de bord
+![Tableau de bord](docs/Dashboard.png)
+
+### Boutique
+![Boutique](docs/Boutique.png)
+
+### Véhicules
+![Véhicules](docs/cars.png)
+
+### Clients
+![Clients](docs/clients.png)
+
+### Locations
+![Locations](docs/rentals.png)
+
+### Planning
+![Planning](docs/planning.png)
+
+### Paiements
+![Paiements](docs/payments.png)
+
+### Dépenses
+![Dépenses](docs/expenses.png)
+
+### Rapport financier
+![Rapport financier](docs/finance.png)
+
 ## Fonctionnalités
 
 **Existantes (améliorées)** : CRUD véhicules / clients, création de location (le véhicule passe en « Loué »),
