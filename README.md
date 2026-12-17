@@ -42,25 +42,25 @@ CarRental/
 ![Boutique](docs/Boutique.png)
 
 ### Véhicules
-![Véhicules](docs/cars.png)
+![Véhicules](docs/Cars.png)
 
 ### Clients
-![Clients](docs/clients.png)
+![Clients](docs/Clients.png)
 
 ### Locations
-![Locations](docs/rentals.png)
+![Locations](docs/Rentals.png)
 
 ### Planning
-![Planning](docs/planning.png)
+![Planning](docs/Planning.png)
 
 ### Paiements
-![Paiements](docs/payments.png)
+![Paiements](docs/Payments.png)
 
 ### Dépenses
-![Dépenses](docs/expenses.png)
+![Dépenses](docs/Expenses.png)
 
 ### Rapport financier
-![Rapport financier](docs/finance.png)
+![Rapport financier](docs/Finance.png)
 
 ## Fonctionnalités
 
