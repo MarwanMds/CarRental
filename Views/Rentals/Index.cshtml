@@ -1,0 +1,111 @@
+@model List<Rental>
+@{
+    ViewData["Title"] = "Locations";
+    string status = ViewBag.StatusFilter;
+    string search = ViewBag.Search;
+}
+
+<div class="page-head">
+    <div>
+        <h2>Gestion des locations</h2>
+        <p>@Model.Count location(s) affichée(s)</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Planning" class="btn btn-light-soft"><i class="bi bi-calendar3"></i> Planning</a>
+        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nouvelle location</a>
+    </div>
+</div>
+
+<form method="get" class="toolbar">
+    <div class="chips">
+        <a class="chip @(status == "All" ? "active" : "")" asp-action="Index" asp-route-search="@search">Toutes <span>@ViewBag.CountAll</span></a>
+        <a class="chip @(status == "Active" ? "active" : "")" asp-action="Index" asp-route-statusFilter="Active" asp-route-search="@search">En cours <span>@ViewBag.CountActive</span></a>
+        <a class="chip @(status == "Late" ? "active" : "")" asp-action="Index" asp-route-statusFilter="Late" asp-route-search="@search">En retard <span>@ViewBag.CountLate</span></a>
+        <a class="chip @(status == "Completed" ? "active" : "")" asp-action="Index" asp-route-statusFilter="Completed" asp-route-search="@search">Terminées <span>@ViewBag.CountCompleted</span></a>
+        <a class="chip @(status == "Cancelled" ? "active" : "")" asp-action="Index" asp-route-statusFilter="Cancelled" asp-route-search="@search">Annulées <span>@ViewBag.CountCancelled</span></a>
+    </div>
+    <div class="d-flex gap-2">
+        <input type="hidden" name="statusFilter" value="@status" />
+        <div class="search-box">
+            <i class="bi bi-search"></i>
+            <input type="text" name="search" value="@search" class="form-control" placeholder="Client ou véhicule..." />
+        </div>
+        <button type="submit" class="btn btn-light-soft">Rechercher</button>
+    </div>
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-modern">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Client</th>
+                    <th>Véhicule</th>
+                    <th>Période</th>
+                    <th>Total / Payé</th>
+                    <th>Statut</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td class="text-muted">#@r.RentalId</td>
+                        <td class="fw-semibold">@r.Client.FullName</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <img src="@r.Car.ImageUrl" class="car-thumb" alt="@r.Car.Model" />
+                                <div>
+                                    <div class="fw-semibold">@r.Car.Brand @r.Car.Model</div>
+                                    <small class="text-muted">@r.Car.RegistrationNumber</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            @r.StartDate.ToString("dd/MM/yyyy") - @r.EndDate.ToString("dd/MM/yyyy")
+                            <div class="small text-muted">@r.Days jour(s)</div>
+                        </td>
+                        <td>
+                            <div class="fw-semibold">@UiHelper.Money0(r.TotalPrice)</div>
+                            <small class="@(r.RemainingAmount > 0 && r.Status != "Cancelled" ? "text-danger" : "text-success")">
+                                Payé : @UiHelper.Money0(r.PaidAmount)
+                            </small>
+                        </td>
+                        <td>
+                            @if (r.IsLate)
+                            {
+                                <span class="badge-soft badge-red"><i class="bi bi-exclamation-triangle-fill"></i> Retard @r.LateDays j</span>
+                            }
+                            else
+                            {
+                                <span class="badge-soft @UiHelper.StatusClass(r.Status)">@UiHelper.StatusLabel(r.Status)</span>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-id="@r.RentalId" class="btn btn-icon btn-light-soft" title="Reçu"><i class="bi bi-receipt"></i></a>
+                            @if (r.Status != "Cancelled" && r.RemainingAmount > 0)
+                            {
+                                <a asp-controller="Payments" asp-action="Create" asp-route-rentalId="@r.RentalId" class="btn btn-icon btn-light-soft text-primary" title="Encaisser"><i class="bi bi-cash-coin"></i></a>
+                            }
+                            @if (r.Status == "Active")
+                            {
+                                <form asp-action="Complete" asp-route-id="@r.RentalId" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-icon btn-light-soft text-success" title="Enregistrer le retour" data-confirm="Confirmer le retour de ce véhicule ?"><i class="bi bi-box-arrow-in-down-left"></i></button>
+                                </form>
+                                <form asp-action="Cancel" asp-route-id="@r.RentalId" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-icon btn-light-soft text-danger" title="Annuler" data-confirm="Annuler cette location ?"><i class="bi bi-x-lg"></i></button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.Count == 0)
+    {
+        <div class="empty"><i class="bi bi-key"></i>Aucune location trouvée.</div>
+    }
+</div>

@@ -1,0 +1,15 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Erreur";
+}
+
+<div class="card card-pad text-center" style="max-width: 560px; margin: 3rem auto;">
+    <div class="stat-icon ic-red mx-auto mb-3" style="width: 64px; height: 64px; font-size: 1.8rem;"><i class="bi bi-exclamation-triangle"></i></div>
+    <h3>Une erreur est survenue</h3>
+    <p class="text-muted">La demande n'a pas pu être traitée. Vérifiez que la base de données SQL Server est bien démarrée.</p>
+    @if (!string.IsNullOrEmpty(Model.RequestId))
+    {
+        <p class="small text-muted">Code : <code>@Model.RequestId</code></p>
+    }
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primary mx-auto">Retour au tableau de bord</a>
+</div>

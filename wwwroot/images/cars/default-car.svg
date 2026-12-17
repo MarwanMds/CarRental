@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#94a3b8"/><stop offset="1" stop-color="#64748b"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="560" fill="#ffffff"/>
+  <ellipse cx="450" cy="400" rx="300" ry="22" fill="#e2e8f0"/>
+  <path d="M170 360 L190 300 Q200 280 225 276 L330 262 Q380 200 450 196 L560 196 Q620 200 660 262 L720 276 Q750 282 756 310 L762 360 Q762 376 744 376 L156 376 Q140 376 146 360 Z" fill="url(#body)"/>
+  <path d="M352 266 Q388 224 440 220 L500 220 L500 266 Z" fill="#e2e8f0"/>
+  <path d="M520 220 L560 220 Q598 226 626 266 L520 266 Z" fill="#e2e8f0"/>
+  <circle cx="270" cy="380" r="48" fill="#1e293b"/><circle cx="270" cy="380" r="22" fill="#cbd5e1"/>
+  <circle cx="632" cy="380" r="48" fill="#1e293b"/><circle cx="632" cy="380" r="22" fill="#cbd5e1"/>
+  <text x="450" y="480" text-anchor="middle" font-family="Arial, sans-serif" font-size="26" fill="#94a3b8">Photo bientôt disponible</text>
+</svg>

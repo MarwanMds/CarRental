@@ -1,0 +1,76 @@
+@model Payment
+@{
+    ViewData["Title"] = "Nouveau paiement";
+}
+
+<div class="card card-pad form-card" style="max-width: 680px;">
+    <h4 class="mb-4">Enregistrer un paiement</h4>
+    <form asp-action="Create">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <input type="hidden" id="summaryData" value="@ViewBag.SummaryJson" />
+
+        <div class="mb-3">
+            <label asp-for="RentalId" class="form-label"></label>
+            <select asp-for="RentalId" class="form-select" asp-items="ViewBag.RentalId"></select>
+            <span asp-validation-for="RentalId" class="text-danger"></span>
+        </div>
+
+        <div class="row g-2 mb-3">
+            <div class="col-4"><div class="info-box"><small>Montant location</small><strong id="lblTotal">0.00 MAD</strong></div></div>
+            <div class="col-4"><div class="info-box"><small>Déjà payé</small><strong id="lblPaid" class="text-success">0.00 MAD</strong></div></div>
+            <div class="col-4"><div class="info-box"><small>Reste à payer</small><strong id="lblRemaining" class="text-danger">0.00 MAD</strong></div></div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <label asp-for="Amount" class="form-label"></label>
+                <input asp-for="Amount" class="form-control" />
+                <span asp-validation-for="Amount" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="PaymentMethod" class="form-label"></label>
+                <select asp-for="PaymentMethod" class="form-select">
+                    <option value="Cash">Espèces</option>
+                    <option value="Card">Carte</option>
+                    <option value="Bank Transfer">Virement</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="PaymentDate" class="form-label"></label>
+                <input asp-for="PaymentDate" type="date" class="form-control" />
+                <span asp-validation-for="PaymentDate" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Valider le paiement</button>
+            <a asp-action="Index" class="btn btn-light-soft">Annuler</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // total / paid / remaining of every rental (sent by the controller)
+        var rentals = JSON.parse(document.getElementById("summaryData").value);
+
+        var rentalSelect = document.getElementById("RentalId");
+        var amountInput = document.getElementById("Amount");
+
+        function updateSummary() {
+            var info = rentals[rentalSelect.value];
+            if (!info) return;
+
+            document.getElementById("lblTotal").textContent = info.total.toFixed(2) + " MAD";
+            document.getElementById("lblPaid").textContent = info.paid.toFixed(2) + " MAD";
+            document.getElementById("lblRemaining").textContent = info.remaining.toFixed(2) + " MAD";
+
+            // suggest the remaining amount
+            amountInput.value = info.remaining > 0 ? info.remaining.toFixed(2) : "0.00";
+        }
+
+        rentalSelect.addEventListener("change", updateSummary);
+        updateSummary();
+    </script>
+}

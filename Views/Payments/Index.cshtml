@@ -1,0 +1,49 @@
+@model List<Payment>
+@{
+    ViewData["Title"] = "Paiements";
+    string method = ViewBag.MethodFilter;
+}
+
+<div class="page-head">
+    <div>
+        <h2>Historique des paiements</h2>
+        <p>@Model.Count paiement(s) · total <strong class="text-success">@UiHelper.Money((decimal)ViewBag.Total)</strong></p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Enregistrer un paiement</a>
+</div>
+
+<div class="toolbar">
+    <div class="chips">
+        <a class="chip @(method == "All" ? "active" : "")" asp-action="Index">Tous</a>
+        <a class="chip @(method == "Cash" ? "active" : "")" asp-action="Index" asp-route-methodFilter="Cash"><i class="bi bi-cash"></i> Espèces</a>
+        <a class="chip @(method == "Card" ? "active" : "")" asp-action="Index" asp-route-methodFilter="Card"><i class="bi bi-credit-card"></i> Carte</a>
+        <a class="chip @(method == "Bank Transfer" ? "active" : "")" asp-action="Index" asp-route-methodFilter="Bank Transfer"><i class="bi bi-bank"></i> Virement</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-modern">
+            <thead>
+                <tr><th>Date</th><th>Client</th><th>Véhicule</th><th>Location</th><th>Méthode</th><th class="text-end">Montant</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td>@p.PaymentDate.ToString("dd/MM/yyyy")</td>
+                        <td class="fw-semibold">@p.Rental.Client.FullName</td>
+                        <td>@p.Rental.Car.Brand @p.Rental.Car.Model</td>
+                        <td><a asp-controller="Rentals" asp-action="Details" asp-route-id="@p.RentalId">#@p.RentalId</a></td>
+                        <td><span class="badge-soft badge-blue">@UiHelper.StatusLabel(p.PaymentMethod)</span></td>
+                        <td class="text-end fw-bold text-success">+ @UiHelper.Money(p.Amount)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.Count == 0)
+    {
+        <div class="empty"><i class="bi bi-credit-card"></i>Aucun paiement.</div>
+    }
+</div>

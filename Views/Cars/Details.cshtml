@@ -1,0 +1,102 @@
+@model CarDetailsViewModel
+@{
+    ViewData["Title"] = Model.Car.Brand + " " + Model.Car.Model;
+    var car = Model.Car;
+}
+
+<div class="row g-4">
+    <!-- Left: photo + info -->
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="photo-wrap"><img src="@car.ImageUrl" class="big-photo" alt="@car.Brand @car.Model" /></div>
+            <div class="card-pad">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <h3 class="mb-0">@car.Brand @car.Model</h3>
+                        <span class="text-muted">@car.Year · @car.Color</span>
+                    </div>
+                    <span class="badge-soft @UiHelper.StatusClass(car.Status)">@UiHelper.StatusLabel(car.Status)</span>
+                </div>
+                <dl class="row detail-list mb-3">
+                    <dt class="col-5">Matricule</dt><dd class="col-7">@car.RegistrationNumber</dd>
+                    <dt class="col-5">Prix / jour</dt><dd class="col-7 text-primary">@UiHelper.Money(car.PricePerDay)</dd>
+                </dl>
+                <div class="d-flex flex-wrap gap-2">
+                    @if (car.Status == "Available")
+                    {
+                        <a asp-controller="Rentals" asp-action="Create" asp-route-carId="@car.CarId" class="btn btn-primary"><i class="bi bi-key"></i> Louer</a>
+                    }
+                    <a asp-action="Edit" asp-route-id="@car.CarId" class="btn btn-light-soft"><i class="bi bi-pencil"></i> Modifier</a>
+                    <a asp-action="Shop" class="btn btn-light-soft">Retour</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: money + history -->
+    <div class="col-lg-7">
+        <div class="row g-3 mb-3">
+            <div class="col-6 col-md-3"><div class="info-box"><small>Locations</small><strong>@Model.Rentals.Count(r => r.Status != "Cancelled")</strong></div></div>
+            <div class="col-6 col-md-3"><div class="info-box"><small>Revenus</small><strong>@UiHelper.Money0(Model.Revenue)</strong></div></div>
+            <div class="col-6 col-md-3"><div class="info-box"><small>Dépenses</small><strong>@UiHelper.Money0(Model.TotalExpenses)</strong></div></div>
+            <div class="col-6 col-md-3"><div class="info-box"><small>Bénéfice</small><strong class="@(Model.Profit >= 0 ? "text-success" : "text-danger")">@UiHelper.Money0(Model.Profit)</strong></div></div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-title card-pad pb-0 mb-0">Historique des locations</div>
+            @if (Model.Rentals.Any())
+            {
+                <div class="table-responsive mt-3">
+                    <table class="table table-modern">
+                        <thead><tr><th>Client</th><th>Période</th><th>Total</th><th>Statut</th></tr></thead>
+                        <tbody>
+                            @foreach (var r in Model.Rentals)
+                            {
+                                <tr>
+                                    <td><a asp-controller="Rentals" asp-action="Details" asp-route-id="@r.RentalId">@r.Client.FullName</a></td>
+                                    <td>@r.StartDate.ToString("dd/MM/yy") - @r.EndDate.ToString("dd/MM/yy")</td>
+                                    <td class="fw-semibold">@UiHelper.Money0(r.TotalPrice)</td>
+                                    <td><span class="badge-soft @UiHelper.StatusClass(r.Status)">@UiHelper.StatusLabel(r.Status)</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="empty"><i class="bi bi-key"></i>Ce véhicule n'a pas encore été loué.</div>
+            }
+        </div>
+
+        <div class="card">
+            <div class="card-title card-pad pb-0 mb-0">
+                <span>Dépenses du véhicule</span>
+                <a asp-controller="Expenses" asp-action="Create" asp-route-carId="@car.CarId" class="btn btn-sm btn-light-soft"><i class="bi bi-plus-lg"></i> Ajouter</a>
+            </div>
+            @if (Model.Expenses.Any())
+            {
+                <div class="table-responsive mt-3">
+                    <table class="table table-modern">
+                        <thead><tr><th>Date</th><th>Catégorie</th><th>Description</th><th class="text-end">Montant</th></tr></thead>
+                        <tbody>
+                            @foreach (var e in Model.Expenses)
+                            {
+                                <tr>
+                                    <td>@e.ExpenseDate.ToString("dd/MM/yyyy")</td>
+                                    <td><span class="badge-soft badge-orange">@e.Category</span></td>
+                                    <td>@e.Description</td>
+                                    <td class="text-end fw-semibold">@UiHelper.Money(e.Amount)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="empty"><i class="bi bi-receipt"></i>Aucune dépense pour ce véhicule.</div>
+            }
+        </div>
+    </div>
+</div>

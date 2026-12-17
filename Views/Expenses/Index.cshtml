@@ -1,0 +1,83 @@
+@model List<Expense>
+@{
+    ViewData["Title"] = "Dépenses";
+    string category = ViewBag.Category;
+    var cars = (List<Car>)ViewBag.Cars;
+}
+
+<div class="page-head">
+    <div>
+        <h2>Dépenses de l'agence</h2>
+        <p>Maintenance, carburant, assurance...</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Ajouter une dépense</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card stat-card"><div class="stat-label">Total affiché</div><div class="stat-value">@UiHelper.Money0((decimal)ViewBag.Total)</div><div class="stat-sub">@Model.Count opération(s)</div></div></div>
+    <div class="col-md-4"><div class="card stat-card"><div class="stat-label">Ce mois-ci</div><div class="stat-value">@UiHelper.Money0((decimal)ViewBag.ThisMonth)</div><div class="stat-sub">dans la liste ci-dessous</div></div></div>
+    <div class="col-md-4"><div class="card stat-card"><div class="stat-label">Moyenne par dépense</div><div class="stat-value">@UiHelper.Money0(Model.Count > 0 ? (decimal)ViewBag.Total / Model.Count : 0)</div></div></div>
+</div>
+
+<form method="get" class="toolbar">
+    <div class="d-flex flex-wrap gap-2">
+        <select name="category" class="form-select" style="width: auto;" onchange="this.form.submit()">
+            <option value="All" selected="@(category == "All")">Toutes les catégories</option>
+            @foreach (var c in Expense.Categories)
+            {
+                <option value="@c" selected="@(category == c)">@c</option>
+            }
+        </select>
+        <select name="carId" class="form-select" style="width: auto;" onchange="this.form.submit()">
+            <option value="">Tous les véhicules</option>
+            @foreach (var car in cars)
+            {
+                <option value="@car.CarId" selected="@(ViewBag.CarId == car.CarId)">@car.Brand @car.Model</option>
+            }
+        </select>
+        <a asp-action="Index" class="btn btn-light-soft">Réinitialiser</a>
+    </div>
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-modern">
+            <thead>
+                <tr><th>Date</th><th>Véhicule</th><th>Catégorie</th><th>Description</th><th class="text-end">Montant</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var e in Model)
+                {
+                    <tr>
+                        <td>@e.ExpenseDate.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            @if (e.Car != null)
+                            {
+                                <div class="d-flex align-items-center gap-2">
+                                    <img src="@e.Car.ImageUrl" class="car-thumb" alt="@e.Car.Model" />
+                                    <span class="fw-semibold">@e.Car.Brand @e.Car.Model</span>
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Dépense générale</span>
+                            }
+                        </td>
+                        <td><span class="badge-soft badge-orange">@e.Category</span></td>
+                        <td>@e.Description</td>
+                        <td class="text-end fw-bold text-danger">- @UiHelper.Money(e.Amount)</td>
+                        <td class="text-end">
+                            <form asp-action="Delete" asp-route-id="@e.ExpenseId" method="post">
+                                <button type="submit" class="btn btn-icon btn-light-soft text-danger" title="Supprimer" data-confirm="Supprimer cette dépense ?"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.Count == 0)
+    {
+        <div class="empty"><i class="bi bi-receipt"></i>Aucune dépense enregistrée.</div>
+    }
+</div>

@@ -1,0 +1,160 @@
+@model FinanceViewModel
+@{
+    ViewData["Title"] = "Rapport financier";
+
+    decimal maxValue = 1;
+    foreach (var m in Model.Months)
+    {
+        if (m.Revenue > maxValue) maxValue = m.Revenue;
+        if (m.Expenses > maxValue) maxValue = m.Expenses;
+    }
+}
+
+<div class="page-head">
+    <div>
+        <h2>Rapport financier @Model.Year</h2>
+        <p>Revenus, dépenses et bénéfice mois par mois</p>
+    </div>
+    <form method="get" class="d-flex gap-2">
+        <select name="year" class="form-select year-select" onchange="this.form.submit()">
+            @foreach (var y in Model.Years)
+            {
+                <option value="@y" selected="@(y == Model.Year)">@y</option>
+            }
+        </select>
+        <a asp-action="ExportCsv" asp-route-year="@Model.Year" class="btn btn-light-soft text-nowrap"><i class="bi bi-file-earmark-excel"></i> Exporter</a>
+    </form>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="card stat-card">
+            <div class="stat-top"><div><div class="stat-label">Revenus</div><div class="stat-value">@UiHelper.Money0(Model.Revenue)</div></div><div class="stat-icon ic-blue"><i class="bi bi-wallet2"></i></div></div>
+            <div class="stat-sub">@Model.RentalCount nouvelle(s) location(s)</div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card stat-card">
+            <div class="stat-top"><div><div class="stat-label">Dépenses</div><div class="stat-value">@UiHelper.Money0(Model.Expenses)</div></div><div class="stat-icon ic-orange"><i class="bi bi-receipt"></i></div></div>
+            <div class="stat-sub">@Model.ExpenseCategories.Count catégorie(s)</div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card stat-card">
+            <div class="stat-top"><div><div class="stat-label">Bénéfice net</div><div class="stat-value @(Model.Profit >= 0 ? "text-success" : "text-danger")">@UiHelper.Money0(Model.Profit)</div></div><div class="stat-icon @(Model.Profit >= 0 ? "ic-green" : "ic-red")"><i class="bi bi-graph-up-arrow"></i></div></div>
+            <div class="stat-sub">Revenus - dépenses</div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card stat-card">
+            <div class="stat-top"><div><div class="stat-label">Marge</div><div class="stat-value">@Model.Margin %</div></div><div class="stat-icon ic-green"><i class="bi bi-percent"></i></div></div>
+            <div class="progress-slim mt-2"><div style="width: @(Math.Max(0, Math.Min(100, Model.Margin)))%; background: var(--green);"></div></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-8">
+        <div class="card card-pad h-100">
+            <div class="card-title">Évolution sur 12 mois</div>
+            <div class="legend mb-2">
+                <span><span class="dot" style="background:#2563eb"></span>Revenus</span>
+                <span><span class="dot" style="background:#f59e0b"></span>Dépenses</span>
+            </div>
+            <div class="bars">
+                @foreach (var m in Model.Months)
+                {
+                    int hRevenue = (int)Math.Round(m.Revenue / maxValue * 100);
+                    int hExpense = (int)Math.Round(m.Expenses / maxValue * 100);
+                    <div class="bars-col">
+                        <div class="bars-value"></div>
+                        <div class="bars-area">
+                            <div class="bar bar-revenue" style="height: @(hRevenue)%" title="Revenus @m.Label : @UiHelper.Money(m.Revenue)"></div>
+                            <div class="bar bar-expense" style="height: @(hExpense)%" title="Dépenses @m.Label : @UiHelper.Money(m.Expenses)"></div>
+                        </div>
+                        <div class="bars-label">@m.Label</div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card card-pad h-100">
+            <div class="card-title">Répartition des dépenses</div>
+            @if (Model.ExpenseCategories.Any())
+            {
+                <div class="d-flex align-items-center gap-3">
+                    <div class="donut" style="@FinanceHelper.DonutStyle(Model.ExpenseCategories); width:130px; height:130px;"></div>
+                    <div class="donut-legend">
+                        @foreach (var item in Model.ExpenseCategories)
+                        {
+                            <div class="row-item"><span><span class="dot" style="background:@item.Color"></span>@item.Label</span><strong>@item.Percent%</strong></div>
+                        }
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="empty"><i class="bi bi-pie-chart"></i>Aucune dépense.</div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-title card-pad pb-0 mb-0">Détail par mois</div>
+            <div class="table-responsive mt-3">
+                <table class="table table-modern">
+                    <thead><tr><th>Mois</th><th class="text-end">Revenus</th><th class="text-end">Dépenses</th><th class="text-end">Bénéfice</th></tr></thead>
+                    <tbody>
+                        @foreach (var m in Model.Months)
+                        {
+                            <tr>
+                                <td class="text-capitalize fw-semibold">@m.Label</td>
+                                <td class="text-end">@UiHelper.Money(m.Revenue)</td>
+                                <td class="text-end">@UiHelper.Money(m.Expenses)</td>
+                                <td class="text-end fw-bold @(m.Profit >= 0 ? "text-success" : "text-danger")">@UiHelper.Money(m.Profit)</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td>Total @Model.Year</td>
+                            <td class="text-end">@UiHelper.Money(Model.Revenue)</td>
+                            <td class="text-end">@UiHelper.Money(Model.Expenses)</td>
+                            <td class="text-end @(Model.Profit >= 0 ? "text-success" : "text-danger")">@UiHelper.Money(Model.Profit)</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-title card-pad pb-0 mb-0">Rentabilité par véhicule</div>
+            <div class="table-responsive mt-3">
+                <table class="table table-modern">
+                    <thead><tr><th>Véhicule</th><th class="text-end">Revenus</th><th class="text-end">Bénéfice</th></tr></thead>
+                    <tbody>
+                        @foreach (var c in Model.Cars)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <img src="@c.Car.ImageUrl" class="car-thumb" alt="@c.Car.Model" />
+                                        <a asp-controller="Cars" asp-action="Details" asp-route-id="@c.Car.CarId" class="fw-semibold text-dark">@c.Car.Brand @c.Car.Model</a>
+                                    </div>
+                                </td>
+                                <td class="text-end">@UiHelper.Money0(c.Revenue)</td>
+                                <td class="text-end fw-bold @(c.Profit >= 0 ? "text-success" : "text-danger")">@UiHelper.Money0(c.Profit)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

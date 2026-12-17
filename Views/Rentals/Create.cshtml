@@ -1,0 +1,103 @@
+@model Rental
+@{
+    ViewData["Title"] = "Nouvelle location";
+}
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card card-pad">
+            <h4 class="mb-4">Créer une location</h4>
+            <form asp-action="Create">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                <input type="hidden" id="carsData" value="@ViewBag.CarsJson" />
+
+                <div class="mb-3">
+                    <label asp-for="ClientId" class="form-label"></label>
+                    <select asp-for="ClientId" class="form-select" asp-items="ViewBag.ClientId"></select>
+                    <span asp-validation-for="ClientId" class="text-danger"></span>
+                    <div class="small mt-1"><a asp-controller="Clients" asp-action="Create">+ Nouveau client</a></div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="CarId" class="form-label"></label>
+                    <select asp-for="CarId" class="form-select" asp-items="ViewBag.CarId"></select>
+                    <span asp-validation-for="CarId" class="text-danger"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="StartDate" class="form-label"></label>
+                        <input asp-for="StartDate" type="date" class="form-control" />
+                        <span asp-validation-for="StartDate" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="EndDate" class="form-label"></label>
+                        <input asp-for="EndDate" type="date" class="form-control" />
+                        <span asp-validation-for="EndDate" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Créer la location</button>
+                    <a asp-action="Index" class="btn btn-light-soft">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Live summary -->
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="photo-wrap"><img id="carPhoto" src="/images/cars/default-car.svg" class="big-photo" alt="Véhicule" /></div>
+            <div class="card-pad">
+                <h5 id="carName" class="mb-3">Choisissez un véhicule</h5>
+                <div class="d-flex justify-content-between py-2 border-bottom"><span class="text-muted">Prix par jour</span><strong id="lblPrice">0.00 MAD</strong></div>
+                <div class="d-flex justify-content-between py-2 border-bottom"><span class="text-muted">Durée</span><strong id="lblDays">1 jour(s)</strong></div>
+                <div class="d-flex justify-content-between align-items-center pt-3">
+                    <span class="fw-semibold">Total estimé</span>
+                    <strong id="lblTotal" class="fs-4 text-primary">0.00 MAD</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // price + photo of every available car (sent by the controller)
+        var cars = JSON.parse(document.getElementById("carsData").value);
+
+        var carSelect = document.getElementById("CarId");
+        var startInput = document.getElementById("StartDate");
+        var endInput = document.getElementById("EndDate");
+
+        function updateSummary() {
+            var car = cars[carSelect.value];
+            var price = car ? car.price : 0;
+
+            // photo and name
+            document.getElementById("carPhoto").src = car ? car.image : "/images/cars/default-car.svg";
+            document.getElementById("carName").textContent = car ? car.name : "Choisissez un véhicule";
+            document.getElementById("lblPrice").textContent = price.toFixed(2) + " MAD";
+
+            // number of days
+            var start = new Date(startInput.value);
+            var end = new Date(endInput.value);
+            var days = Math.round((end - start) / (1000 * 60 * 60 * 24));
+
+            if (isNaN(days) || days <= 0) {
+                document.getElementById("lblDays").textContent = "Dates invalides";
+                document.getElementById("lblTotal").textContent = "0.00 MAD";
+                return;
+            }
+            document.getElementById("lblDays").textContent = days + " jour(s)";
+            document.getElementById("lblTotal").textContent = (days * price).toFixed(2) + " MAD";
+        }
+
+        carSelect.addEventListener("change", updateSummary);
+        startInput.addEventListener("change", updateSummary);
+        endInput.addEventListener("change", updateSummary);
+        updateSummary();
+    </script>
+}

@@ -1,0 +1,88 @@
+@model List<Car>
+@{
+    ViewData["Title"] = "Boutique";
+    var returnDates = (Dictionary<int, DateOnly>)ViewBag.ReturnDates;
+    string status = ViewBag.StatusFilter;
+    string search = ViewBag.Search;
+    string sort = ViewBag.Sort;
+}
+
+<div class="shop-hero">
+    <div>
+        <h2>Trouvez le véhicule idéal</h2>
+        <p>Choisissez une voiture disponible et démarrez la location en un clic.</p>
+    </div>
+    <div class="hero-numbers">
+        <div><strong>@ViewBag.CountAvailable</strong><small>disponibles</small></div>
+        <div><strong>@ViewBag.CountRented</strong><small>en location</small></div>
+        <div><strong>@ViewBag.CountAll</strong><small>au total</small></div>
+    </div>
+</div>
+
+<form method="get" class="toolbar">
+    <div class="chips">
+        <a class="chip @(status == "All" ? "active" : "")" asp-action="Shop" asp-route-search="@search" asp-route-sort="@sort">Tous <span>@ViewBag.CountAll</span></a>
+        <a class="chip @(status == "Available" ? "active" : "")" asp-action="Shop" asp-route-statusFilter="Available" asp-route-search="@search" asp-route-sort="@sort">Disponibles <span>@ViewBag.CountAvailable</span></a>
+        <a class="chip @(status == "Rented" ? "active" : "")" asp-action="Shop" asp-route-statusFilter="Rented" asp-route-search="@search" asp-route-sort="@sort">En location <span>@ViewBag.CountRented</span></a>
+        <a class="chip @(status == "Maintenance" ? "active" : "")" asp-action="Shop" asp-route-statusFilter="Maintenance" asp-route-search="@search" asp-route-sort="@sort">Maintenance <span>@ViewBag.CountMaintenance</span></a>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <input type="hidden" name="statusFilter" value="@status" />
+        <div class="search-box">
+            <i class="bi bi-search"></i>
+            <input type="text" name="search" value="@search" class="form-control" placeholder="Marque, modèle, couleur..." />
+        </div>
+        <select name="sort" class="form-select" style="width: auto;" onchange="this.form.submit()">
+            <option value="" selected="@(sort == "")">Trier : disponibilité</option>
+            <option value="price_asc" selected="@(sort == "price_asc")">Prix croissant</option>
+            <option value="price_desc" selected="@(sort == "price_desc")">Prix décroissant</option>
+            <option value="newest" selected="@(sort == "newest")">Plus récents</option>
+        </select>
+        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Ajouter</a>
+    </div>
+</form>
+
+@if (Model.Count == 0)
+{
+    <div class="card"><div class="empty"><i class="bi bi-car-front"></i>Aucun véhicule ne correspond à votre recherche.</div></div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+        @foreach (var car in Model)
+        {
+            <div class="col">
+                <div class="card car-card">
+                    <div class="car-photo">
+                        <img src="@car.ImageUrl" alt="@car.Brand @car.Model" loading="lazy" />
+                        <span class="badge-soft @UiHelper.StatusClass(car.Status)">@UiHelper.StatusLabel(car.Status)</span>
+                        <span class="car-year">@car.Year</span>
+                    </div>
+                    <div class="car-body">
+                        <h3 class="car-name">@car.Brand @car.Model</h3>
+                        <div class="car-meta">
+                            <span><i class="bi bi-palette"></i> @car.Color</span>
+                            <span><i class="bi bi-123"></i> @car.RegistrationNumber</span>
+                        </div>
+
+                        @if (car.Status == "Rented" && returnDates.ContainsKey(car.CarId))
+                        {
+                            <div class="car-back"><i class="bi bi-calendar-check"></i> Disponible à partir du @returnDates[car.CarId].AddDays(1).ToString("dd/MM/yyyy")</div>
+                        }
+
+                        <div class="car-footer">
+                            <div class="car-price">@car.PricePerDay.ToString("N0") MAD <small>/ jour</small></div>
+                            <div class="d-flex gap-2">
+                                <a asp-action="Details" asp-route-id="@car.CarId" class="btn btn-sm btn-light-soft">Détails</a>
+                                @if (car.Status == "Available")
+                                {
+                                    <a asp-controller="Rentals" asp-action="Create" asp-route-carId="@car.CarId" class="btn btn-sm btn-primary">Louer</a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

@@ -1,0 +1,316 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Tableau de bord";
+
+    // height of the bars: the biggest value of the 6 months = 100%
+    decimal maxValue = 1;
+    foreach (var m in Model.Months)
+    {
+        if (m.Revenue > maxValue) maxValue = m.Revenue;
+        if (m.Expenses > maxValue) maxValue = m.Expenses;
+    }
+}
+
+<!-- Welcome banner -->
+<div class="welcome mb-4">
+    <div>
+        <h2>Bonjour 👋</h2>
+        <p>Voici la situation de votre agence : @Model.ActiveRentals location(s) en cours, @Model.AvailableCars véhicule(s) disponible(s).</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="Rentals" asp-action="Create" class="btn btn-sm"><i class="bi bi-key"></i> Louer</a>
+        <a asp-controller="Payments" asp-action="Create" class="btn btn-sm"><i class="bi bi-cash-coin"></i> Encaisser</a>
+        <a asp-controller="Expenses" asp-action="Create" class="btn btn-sm"><i class="bi bi-receipt"></i> Dépense</a>
+    </div>
+</div>
+
+<!-- Financial indicators -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="card stat-card">
+            <div class="stat-top">
+                <div>
+                    <div class="stat-label">Revenus encaissés</div>
+                    <div class="stat-value">@UiHelper.Money0(Model.CollectedRevenue)</div>
+                </div>
+                <div class="stat-icon ic-blue"><i class="bi bi-wallet2"></i></div>
+            </div>
+            <div class="stat-sub">
+                Ce mois : <strong>@UiHelper.Money0(Model.ThisMonthRevenue)</strong>
+                @if (Model.RevenueGrowth != null)
+                {
+                    <span class="trend @(Model.RevenueGrowth >= 0 ? "trend-up" : "trend-down")">
+                        <i class="bi @(Model.RevenueGrowth >= 0 ? "bi-arrow-up-right" : "bi-arrow-down-right")"></i> @Math.Abs(Model.RevenueGrowth.Value)%
+                    </span>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card stat-card">
+            <div class="stat-top">
+                <div>
+                    <div class="stat-label">Dépenses</div>
+                    <div class="stat-value">@UiHelper.Money0(Model.TotalExpenses)</div>
+                </div>
+                <div class="stat-icon ic-orange"><i class="bi bi-receipt"></i></div>
+            </div>
+            <div class="stat-sub">Ce mois : <strong>@UiHelper.Money0(Model.ThisMonthExpenses)</strong></div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card stat-card">
+            <div class="stat-top">
+                <div>
+                    <div class="stat-label">Bénéfice net</div>
+                    <div class="stat-value @(Model.NetProfit >= 0 ? "text-success" : "text-danger")">@UiHelper.Money0(Model.NetProfit)</div>
+                </div>
+                <div class="stat-icon @(Model.NetProfit >= 0 ? "ic-green" : "ic-red")"><i class="bi bi-graph-up-arrow"></i></div>
+            </div>
+            <div class="stat-sub">Marge : <strong>@Model.ProfitMargin %</strong> des revenus</div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card stat-card">
+            <div class="stat-top">
+                <div>
+                    <div class="stat-label">Reste à encaisser</div>
+                    <div class="stat-value">@UiHelper.Money0(Model.PendingBalance)</div>
+                </div>
+                <div class="stat-icon ic-red"><i class="bi bi-hourglass-split"></i></div>
+            </div>
+            <div class="progress-slim mt-2 mb-1"><div style="width: @Model.CollectionRate%; background: var(--green);"></div></div>
+            <div class="stat-sub">@Model.CollectionRate % déjà encaissé sur @UiHelper.Money0(Model.ExpectedRevenue)</div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart + fleet -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-8">
+        <div class="card card-pad h-100">
+            <div class="card-title">
+                <span>Revenus et dépenses (6 derniers mois)</span>
+                <a asp-controller="Finance" asp-action="Index" class="btn btn-sm btn-light-soft">Rapport complet</a>
+            </div>
+            <div class="legend mb-2">
+                <span><span class="dot" style="background:#2563eb"></span>Revenus</span>
+                <span><span class="dot" style="background:#f59e0b"></span>Dépenses</span>
+            </div>
+            <div class="bars">
+                @foreach (var m in Model.Months)
+                {
+                    int hRevenue = (int)Math.Round(m.Revenue / maxValue * 100);
+                    int hExpense = (int)Math.Round(m.Expenses / maxValue * 100);
+                    <div class="bars-col">
+                        <div class="bars-value">@(m.Profit != 0 ? (m.Profit > 0 ? "+" : "") + m.Profit.ToString("N0") : "")</div>
+                        <div class="bars-area">
+                            <div class="bar bar-revenue" style="height: @(hRevenue)%" title="Revenus @m.Label : @UiHelper.Money(m.Revenue)"></div>
+                            <div class="bar bar-expense" style="height: @(hExpense)%" title="Dépenses @m.Label : @UiHelper.Money(m.Expenses)"></div>
+                        </div>
+                        <div class="bars-label">@m.Label</div>
+                    </div>
+                }
+            </div>
+            <div class="stat-sub mt-2">Le chiffre au-dessus de chaque mois est le bénéfice (revenus - dépenses).</div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card card-pad h-100">
+            <div class="card-title">Flotte de véhicules</div>
+            <div class="d-flex align-items-center gap-3">
+                <div class="donut" style="@FinanceHelper.DonutStyle(Model.FleetStatus)">
+                    <div class="donut-center"><strong>@Model.OccupancyRate%</strong><small>occupation</small></div>
+                </div>
+                <div class="donut-legend">
+                    @foreach (var item in Model.FleetStatus)
+                    {
+                        <div class="row-item"><span><span class="dot" style="background:@item.Color"></span>@item.Label</span><strong>@item.Amount.ToString("0")</strong></div>
+                    }
+                    <div class="row-item border-top mt-1 pt-2"><span class="text-muted">Total</span><strong>@Model.TotalCars</strong></div>
+                </div>
+            </div>
+            <div class="row g-2 mt-3">
+                <div class="col-6"><div class="info-box"><small>Clients</small><strong>@Model.TotalClients</strong></div></div>
+                <div class="col-6"><div class="info-box"><small>Locations</small><strong>@Model.TotalRentals</strong></div></div>
+                <div class="col-6"><div class="info-box"><small>Panier moyen</small><strong>@UiHelper.Money0(Model.AverageRentalValue)</strong></div></div>
+                <div class="col-6"><div class="info-box"><small>Durée moyenne</small><strong>@Model.AverageRentalDays j</strong></div></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alerts, best cars, breakdowns -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-3">
+        <div class="card card-pad h-100">
+            <div class="card-title">Retours à surveiller</div>
+
+            @foreach (var r in Model.LateRentals)
+            {
+                <a asp-controller="Rentals" asp-action="Details" asp-route-id="@r.RentalId" class="alert-box red text-decoration-none text-dark">
+                    <i class="bi bi-exclamation-octagon-fill text-danger fs-5"></i>
+                    <div>
+                        <div class="fw-semibold">@r.Car.Brand @r.Car.Model - @r.Client.FullName</div>
+                        <small class="text-danger">En retard de @r.LateDays jour(s)</small>
+                    </div>
+                </a>
+            }
+            @foreach (var r in Model.ReturnsSoon)
+            {
+                <a asp-controller="Rentals" asp-action="Details" asp-route-id="@r.RentalId" class="alert-box orange text-decoration-none text-dark">
+                    <i class="bi bi-clock-fill text-warning fs-5"></i>
+                    <div>
+                        <div class="fw-semibold">@r.Car.Brand @r.Car.Model - @r.Client.FullName</div>
+                        <small class="text-muted">Retour prévu le @r.EndDate.ToString("dd/MM/yyyy")</small>
+                    </div>
+                </a>
+            }
+            @if (!Model.LateRentals.Any() && !Model.ReturnsSoon.Any())
+            {
+                <div class="alert-box green"><i class="bi bi-check-circle-fill fs-5"></i> Aucun retour en retard ni prévu dans les 3 jours.</div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card card-pad h-100">
+            <div class="card-title">Véhicules les plus rentables</div>
+            @if (Model.TopCars.Any())
+            {
+                int rank = 1;
+                foreach (var c in Model.TopCars)
+                {
+                    <div class="list-line">
+                        <div class="rank rank-@rank">@rank</div>
+                        <img src="@c.Car.ImageUrl" class="car-thumb car-thumb-sm" alt="@c.Car.Model" />
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold">@c.Car.Brand @c.Car.Model</div>
+                            <small class="text-muted">@c.RentalCount location(s)</small>
+                        </div>
+                        <div class="text-end">
+                            <div class="fw-bold text-nowrap">@UiHelper.Money0(c.Revenue)</div>
+                            <small class="text-nowrap @(c.Profit >= 0 ? "text-success" : "text-danger")">net @UiHelper.Money0(c.Profit)</small>
+                        </div>
+                    </div>
+                    rank++;
+                }
+            }
+            else
+            {
+                <div class="empty"><i class="bi bi-trophy"></i>Pas encore de revenus.</div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card card-pad h-100">
+            <div class="card-title">Encaissements par méthode</div>
+            @if (Model.PaymentMethods.Any())
+            {
+                foreach (var item in Model.PaymentMethods)
+                {
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small fw-semibold mb-1">
+                            <span><span class="dot" style="background:@item.Color"></span>@item.Label</span>
+                            <span>@UiHelper.Money0(item.Amount) · @item.Percent%</span>
+                        </div>
+                        <div class="progress-slim"><div style="width: @item.Percent%; background: @item.Color"></div></div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="empty"><i class="bi bi-credit-card"></i>Aucun paiement.</div>
+            }
+
+            <div class="card-title mt-4">Dépenses de l'année</div>
+            @if (Model.ExpenseCategories.Any())
+            {
+                foreach (var item in Model.ExpenseCategories)
+                {
+                    <div class="d-flex justify-content-between small py-1">
+                        <span><span class="dot" style="background:@item.Color"></span>@item.Label</span>
+                        <strong>@UiHelper.Money0(item.Amount)</strong>
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="text-muted small mb-0">Aucune dépense cette année.</p>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Unpaid + recent rentals -->
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="card card-pad h-100">
+            <div class="card-title">Soldes à encaisser</div>
+            @if (Model.PendingRentals.Any())
+            {
+                foreach (var r in Model.PendingRentals)
+                {
+                    <div class="list-line">
+                        <span class="avatar">@UiHelper.FirstLetter(r.Client.FullName)</span>
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold">@r.Client.FullName</div>
+                            <small class="text-muted">#@r.RentalId · @r.Car.Brand @r.Car.Model</small>
+                        </div>
+                        <div class="text-end">
+                            <div class="fw-bold text-danger">@UiHelper.Money0(r.RemainingAmount)</div>
+                            <a asp-controller="Payments" asp-action="Create" asp-route-rentalId="@r.RentalId" class="small">Encaisser</a>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="alert-box green"><i class="bi bi-check-circle-fill fs-5"></i> Toutes les locations sont payées.</div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-title card-pad pb-0 mb-0">
+                <span>Locations récentes</span>
+                <a asp-controller="Rentals" asp-action="Index" class="btn btn-sm btn-light-soft">Tout voir</a>
+            </div>
+            <div class="table-responsive mt-3">
+                <table class="table table-modern">
+                    <thead>
+                        <tr><th>Véhicule</th><th>Client</th><th>Total</th><th>Statut</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model.RecentRentals)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <img src="@r.Car.ImageUrl" class="car-thumb" alt="@r.Car.Model" />
+                                        <div class="fw-semibold">@r.Car.Brand @r.Car.Model</div>
+                                    </div>
+                                </td>
+                                <td>@r.Client.FullName</td>
+                                <td class="fw-semibold">@UiHelper.Money0(r.TotalPrice)</td>
+                                <td>
+                                    @if (r.IsLate)
+                                    {
+                                        <span class="badge-soft badge-red">En retard</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-soft @UiHelper.StatusClass(r.Status)">@UiHelper.StatusLabel(r.Status)</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,78 @@
+@model List<Car>
+@{
+    ViewData["Title"] = "Véhicules";
+    string status = ViewBag.StatusFilter;
+}
+
+<div class="page-head">
+    <div>
+        <h2>Gestion des véhicules</h2>
+        <p>@Model.Count véhicule(s) affiché(s)</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Shop" class="btn btn-light-soft"><i class="bi bi-shop"></i> Vue boutique</a>
+        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Ajouter un véhicule</a>
+    </div>
+</div>
+
+<form method="get" class="toolbar">
+    <div class="chips">
+        <a class="chip @(status == "All" ? "active" : "")" asp-action="Index" asp-route-search="@ViewBag.Search">Tous</a>
+        <a class="chip @(status == "Available" ? "active" : "")" asp-action="Index" asp-route-statusFilter="Available" asp-route-search="@ViewBag.Search">Disponibles</a>
+        <a class="chip @(status == "Rented" ? "active" : "")" asp-action="Index" asp-route-statusFilter="Rented" asp-route-search="@ViewBag.Search">En location</a>
+        <a class="chip @(status == "Maintenance" ? "active" : "")" asp-action="Index" asp-route-statusFilter="Maintenance" asp-route-search="@ViewBag.Search">Maintenance</a>
+    </div>
+    <div class="d-flex gap-2">
+        <input type="hidden" name="statusFilter" value="@status" />
+        <div class="search-box">
+            <i class="bi bi-search"></i>
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Rechercher..." />
+        </div>
+        <button type="submit" class="btn btn-light-soft">Rechercher</button>
+    </div>
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-modern">
+            <thead>
+                <tr>
+                    <th>Véhicule</th>
+                    <th>Année</th>
+                    <th>Matricule</th>
+                    <th>Couleur</th>
+                    <th>Prix / jour</th>
+                    <th>Statut</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var car in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="@car.ImageUrl" class="car-thumb" alt="@car.Model" />
+                                <div class="fw-semibold">@car.Brand @car.Model</div>
+                            </div>
+                        </td>
+                        <td>@car.Year</td>
+                        <td>@car.RegistrationNumber</td>
+                        <td>@car.Color</td>
+                        <td class="fw-semibold">@UiHelper.Money(car.PricePerDay)</td>
+                        <td><span class="badge-soft @UiHelper.StatusClass(car.Status)">@UiHelper.StatusLabel(car.Status)</span></td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@car.CarId" class="btn btn-icon btn-light-soft" title="Détails"><i class="bi bi-eye"></i></a>
+                            <a asp-action="Edit" asp-route-id="@car.CarId" class="btn btn-icon btn-light-soft" title="Modifier"><i class="bi bi-pencil"></i></a>
+                            <a asp-action="Delete" asp-route-id="@car.CarId" class="btn btn-icon btn-light-soft text-danger" title="Supprimer"><i class="bi bi-trash"></i></a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.Count == 0)
+    {
+        <div class="empty"><i class="bi bi-car-front"></i>Aucun véhicule trouvé.</div>
+    }
+</div>

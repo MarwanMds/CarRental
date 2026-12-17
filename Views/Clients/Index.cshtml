@@ -1,0 +1,72 @@
+@model List<Client>
+@{
+    ViewData["Title"] = "Clients";
+}
+
+<div class="page-head">
+    <div>
+        <h2>Gestion des clients</h2>
+        <p>@Model.Count client(s)</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-person-plus"></i> Ajouter un client</a>
+</div>
+
+<form method="get" class="toolbar">
+    <div class="d-flex gap-2">
+        <div class="search-box">
+            <i class="bi bi-search"></i>
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Nom, téléphone ou e-mail..." />
+        </div>
+        <button type="submit" class="btn btn-light-soft">Rechercher</button>
+        @if (!string.IsNullOrEmpty(ViewBag.Search))
+        {
+            <a asp-action="Index" class="btn btn-light-soft">Effacer</a>
+        }
+    </div>
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-modern">
+            <thead>
+                <tr>
+                    <th>Client</th>
+                    <th>Téléphone</th>
+                    <th>E-mail</th>
+                    <th>Locations</th>
+                    <th>Total dépensé</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="avatar">@UiHelper.FirstLetter(c.FullName)</span>
+                                <div>
+                                    <a asp-action="Details" asp-route-id="@c.ClientId" class="fw-semibold text-dark">@c.FullName</a>
+                                    <div class="small text-muted">@c.Address</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>@c.Phone</td>
+                        <td>@(c.Email ?? "-")</td>
+                        <td><span class="badge-soft badge-gray">@c.Rentals.Count</span></td>
+                        <td class="fw-semibold">@UiHelper.Money0(c.Rentals.Where(r => r.Status != "Cancelled").Sum(r => r.TotalPrice))</td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@c.ClientId" class="btn btn-icon btn-light-soft" title="Détails"><i class="bi bi-eye"></i></a>
+                            <a asp-action="Edit" asp-route-id="@c.ClientId" class="btn btn-icon btn-light-soft" title="Modifier"><i class="bi bi-pencil"></i></a>
+                            <a asp-action="Delete" asp-route-id="@c.ClientId" class="btn btn-icon btn-light-soft text-danger" title="Supprimer"><i class="bi bi-trash"></i></a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.Count == 0)
+    {
+        <div class="empty"><i class="bi bi-people"></i>Aucun client trouvé.</div>
+    }
+</div>

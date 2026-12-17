@@ -1,0 +1,106 @@
+@model Rental
+@{
+    ViewData["Title"] = "Reçu de location";
+    var rental = Model;
+}
+
+<div class="receipt">
+    <div class="card">
+        <div class="card-pad d-flex justify-content-between align-items-start border-bottom">
+            <div>
+                <div class="text-muted small">CarRental</div>
+                <h3 class="mb-1">Reçu de location #@rental.RentalId</h3>
+                @if (rental.IsLate)
+                {
+                    <span class="badge-soft badge-red">En retard de @rental.LateDays jour(s)</span>
+                }
+                else
+                {
+                    <span class="badge-soft @UiHelper.StatusClass(rental.Status)">@UiHelper.StatusLabel(rental.Status)</span>
+                }
+            </div>
+            <button type="button" onclick="window.print()" class="btn btn-light-soft no-print"><i class="bi bi-printer"></i> Imprimer</button>
+        </div>
+
+        <div class="card-pad">
+            <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                    <div class="text-muted small mb-2">CLIENT</div>
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="avatar">@UiHelper.FirstLetter(rental.Client.FullName)</span>
+                        <div>
+                            <div class="fw-bold">@rental.Client.FullName</div>
+                            <div class="small text-muted">@rental.Client.Phone</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="text-muted small mb-2">VÉHICULE</div>
+                    <div class="d-flex align-items-center gap-3">
+                        <img src="@rental.Car.ImageUrl" class="car-thumb" style="width: 80px; height: 52px;" alt="@rental.Car.Model" />
+                        <div>
+                            <div class="fw-bold">@rental.Car.Brand @rental.Car.Model</div>
+                            <div class="small text-muted">@rental.Car.RegistrationNumber · @rental.Car.Color</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-3 col-6"><div class="info-box"><small>Période</small><strong>@rental.StartDate.ToString("dd/MM/yy") - @rental.EndDate.ToString("dd/MM/yy")</strong></div></div>
+                <div class="col-md-3 col-6"><div class="info-box"><small>Durée</small><strong>@rental.Days jour(s)</strong></div></div>
+                <div class="col-md-3 col-6"><div class="info-box"><small>Total</small><strong>@UiHelper.Money(rental.TotalPrice)</strong></div></div>
+                <div class="col-md-3 col-6"><div class="info-box"><small>Reste à payer</small><strong class="@(rental.RemainingAmount > 0 ? "text-danger" : "text-success")">@UiHelper.Money(rental.RemainingAmount)</strong></div></div>
+            </div>
+
+            <h6 class="mb-2">Paiements enregistrés</h6>
+            @if (rental.Payments.Any())
+            {
+                <table class="table table-modern mb-0">
+                    <thead><tr><th>Date</th><th>Méthode</th><th class="text-end">Montant</th></tr></thead>
+                    <tbody>
+                        @foreach (var p in rental.Payments.OrderBy(p => p.PaymentDate))
+                        {
+                            <tr>
+                                <td>@p.PaymentDate.ToString("dd/MM/yyyy")</td>
+                                <td>@UiHelper.StatusLabel(p.PaymentMethod)</td>
+                                <td class="text-end fw-semibold">@UiHelper.Money(p.Amount)</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot><tr><td colspan="2">Total payé</td><td class="text-end">@UiHelper.Money(rental.PaidAmount)</td></tr></tfoot>
+                </table>
+            }
+            else
+            {
+                <p class="text-muted">Aucun paiement enregistré.</p>
+            }
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="d-flex flex-wrap gap-2 mt-3 no-print">
+        @if (rental.Status != "Cancelled" && rental.RemainingAmount > 0)
+        {
+            <a asp-controller="Payments" asp-action="Create" asp-route-rentalId="@rental.RentalId" class="btn btn-primary"><i class="bi bi-cash-coin"></i> Enregistrer un paiement</a>
+        }
+        <a asp-action="Index" class="btn btn-light-soft">Retour aux locations</a>
+    </div>
+
+    @if (rental.Status == "Active")
+    {
+        <div class="card card-pad mt-3 no-print">
+            <h6 class="mb-3"><i class="bi bi-calendar-plus"></i> Prolonger la location</h6>
+            <form asp-action="Extend" asp-route-id="@rental.RentalId" method="post" class="row g-2 align-items-end">
+                <div class="col-sm-5">
+                    <label class="form-label">Nouvelle date de fin</label>
+                    <input type="date" name="newEndDate" class="form-control" value="@rental.EndDate.AddDays(1).ToString("yyyy-MM-dd")" min="@rental.EndDate.AddDays(1).ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="col-sm-auto">
+                    <button type="submit" class="btn btn-light-soft">Prolonger</button>
+                </div>
+                <div class="col-12 small text-muted">Le prix sera recalculé avec @UiHelper.Money(rental.Car.PricePerDay) par jour supplémentaire.</div>
+            </form>
+        </div>
+    }
+</div>

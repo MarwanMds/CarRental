@@ -1,0 +1,67 @@
+@model Client
+@{
+    ViewData["Title"] = "Fiche client";
+    var validRentals = Model.Rentals.Where(r => r.Status != "Cancelled").ToList();
+    decimal totalSpent = validRentals.Sum(r => r.TotalPrice);
+    decimal totalDue = validRentals.Sum(r => r.RemainingAmount);
+}
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card card-pad">
+            <div class="text-center mb-3">
+                <span class="avatar avatar-lg mb-2">@UiHelper.FirstLetter(Model.FullName)</span>
+                <h4 class="mb-0">@Model.FullName</h4>
+            </div>
+            <dl class="detail-list">
+                <dt><i class="bi bi-telephone"></i> Téléphone</dt><dd>@Model.Phone</dd>
+                <dt><i class="bi bi-envelope"></i> E-mail</dt><dd>@(Model.Email ?? "-")</dd>
+                <dt><i class="bi bi-geo-alt"></i> Adresse</dt><dd>@(Model.Address ?? "-")</dd>
+            </dl>
+            <div class="row g-2 mb-3">
+                <div class="col-6"><div class="info-box"><small>Total dépensé</small><strong class="text-success">@UiHelper.Money0(totalSpent)</strong></div></div>
+                <div class="col-6"><div class="info-box"><small>Reste à payer</small><strong class="@(totalDue > 0 ? "text-danger" : "")">@UiHelper.Money0(totalDue)</strong></div></div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="Rentals" asp-action="Create" asp-route-clientId="@Model.ClientId" class="btn btn-primary"><i class="bi bi-key"></i> Nouvelle location</a>
+                <a asp-action="Edit" asp-route-id="@Model.ClientId" class="btn btn-light-soft">Modifier</a>
+                <a asp-action="Index" class="btn btn-light-soft">Retour</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-title card-pad pb-0 mb-0">Historique des locations (@Model.Rentals.Count)</div>
+            @if (Model.Rentals.Any())
+            {
+                <div class="table-responsive mt-3">
+                    <table class="table table-modern">
+                        <thead><tr><th>Véhicule</th><th>Période</th><th>Total</th><th>Payé</th><th>Statut</th></tr></thead>
+                        <tbody>
+                            @foreach (var r in Model.Rentals.OrderByDescending(x => x.RentalId))
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <img src="@r.Car.ImageUrl" class="car-thumb" alt="@r.Car.Model" />
+                                            <a asp-controller="Rentals" asp-action="Details" asp-route-id="@r.RentalId">@r.Car.Brand @r.Car.Model</a>
+                                        </div>
+                                    </td>
+                                    <td>@r.StartDate.ToString("dd/MM/yy") - @r.EndDate.ToString("dd/MM/yy")</td>
+                                    <td class="fw-semibold">@UiHelper.Money0(r.TotalPrice)</td>
+                                    <td>@UiHelper.Money0(r.PaidAmount)</td>
+                                    <td><span class="badge-soft @UiHelper.StatusClass(r.Status)">@UiHelper.StatusLabel(r.Status)</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="empty"><i class="bi bi-key"></i>Aucune location pour ce client.</div>
+            }
+        </div>
+    </div>
+</div>

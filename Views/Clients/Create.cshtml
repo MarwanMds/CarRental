@@ -1,0 +1,17 @@
+@model Client
+@{
+    ViewData["Title"] = "Ajouter un client";
+}
+
+<div class="card card-pad form-card" style="max-width: 620px;">
+    <h4 class="mb-4">Nouveau client</h4>
+    <form asp-action="Create">
+        <partial name="_Form" model="Model" />
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+            <a asp-action="Index" class="btn btn-light-soft">Annuler</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

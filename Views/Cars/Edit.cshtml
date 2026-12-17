@@ -1,0 +1,18 @@
+@model Car
+@{
+    ViewData["Title"] = "Modifier le véhicule";
+}
+
+<div class="card card-pad form-card">
+    <h4 class="mb-4">@Model.Brand @Model.Model</h4>
+    <form asp-action="Edit" enctype="multipart/form-data">
+        <input type="hidden" asp-for="CarId" />
+        <partial name="_Form" model="Model" />
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Mettre à jour</button>
+            <a asp-action="Index" class="btn btn-light-soft">Annuler</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

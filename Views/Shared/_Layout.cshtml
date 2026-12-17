@@ -1,0 +1,120 @@
+@{
+    string controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "Home";
+    string action = ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
+
+    // returns "active" for the menu link of the current page
+    string Active(string c, string a = "")
+    {
+        if (controller != c) return "";
+        if (a != "" && action != a) return "";
+        return "active";
+    }
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - CarRental</title>
+    <link rel="icon" href="~/favicon.ico" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app">
+
+        <!-- ===== Sidebar ===== -->
+        <aside class="sidebar" id="sidebar">
+            <div class="brand">
+                <div class="brand-logo"><i class="bi bi-car-front-fill"></i></div>
+                <div>
+                    <div class="brand-name">CarRental</div>
+                    <div class="brand-sub">Gestion de location</div>
+                </div>
+            </div>
+
+            <nav class="menu">
+                <div class="menu-title">Général</div>
+                <a class="menu-link @Active("Home")" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-grid-1x2-fill"></i> Tableau de bord
+                </a>
+                <a class="menu-link @Active("Cars", "Shop")" asp-controller="Cars" asp-action="Shop">
+                    <i class="bi bi-shop"></i> Boutique
+                </a>
+
+                <div class="menu-title">Gestion</div>
+                <a class="menu-link @(controller == "Cars" && action != "Shop" ? "active" : "")" asp-controller="Cars" asp-action="Index">
+                    <i class="bi bi-car-front"></i> Véhicules
+                </a>
+                <a class="menu-link @Active("Clients")" asp-controller="Clients" asp-action="Index">
+                    <i class="bi bi-people"></i> Clients
+                </a>
+                <a class="menu-link @(controller == "Rentals" && action != "Planning" ? "active" : "")" asp-controller="Rentals" asp-action="Index">
+                    <i class="bi bi-key"></i> Locations
+                </a>
+                <a class="menu-link @Active("Rentals", "Planning")" asp-controller="Rentals" asp-action="Planning">
+                    <i class="bi bi-calendar3"></i> Planning
+                </a>
+
+                <div class="menu-title">Finance</div>
+                <a class="menu-link @Active("Payments")" asp-controller="Payments" asp-action="Index">
+                    <i class="bi bi-credit-card"></i> Paiements
+                </a>
+                <a class="menu-link @Active("Expenses")" asp-controller="Expenses" asp-action="Index">
+                    <i class="bi bi-receipt"></i> Dépenses
+                </a>
+                <a class="menu-link @Active("Finance")" asp-controller="Finance" asp-action="Index">
+                    <i class="bi bi-graph-up-arrow"></i> Rapport financier
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">&copy; @DateTime.Today.Year CarRental</div>
+        </aside>
+
+        <!-- ===== Main part ===== -->
+        <div class="main">
+            <header class="topbar">
+                <div class="d-flex align-items-center gap-3">
+                    <button type="button" class="btn-menu" id="btnMenu" aria-label="Menu"><i class="bi bi-list"></i></button>
+                    <div>
+                        <h1 class="page-title">@ViewData["Title"]</h1>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="today d-none d-md-inline"><i class="bi bi-calendar-event"></i> @DateTime.Now.ToString("dddd d MMMM yyyy", new System.Globalization.CultureInfo("fr-FR"))</span>
+                    <a asp-controller="Rentals" asp-action="Create" class="btn btn-primary btn-sm">
+                        <i class="bi bi-plus-lg"></i><span class="d-none d-sm-inline"> Nouvelle location</span>
+                    </a>
+                </div>
+            </header>
+
+            <main class="content">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="bi bi-check-circle-fill"></i> @TempData["Success"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                    </div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill"></i> @TempData["Error"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                    </div>
+                }
+
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <div class="sidebar-backdrop" id="backdrop"></div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

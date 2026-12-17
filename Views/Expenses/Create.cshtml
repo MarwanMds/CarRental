@@ -1,0 +1,46 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model Expense
+@{
+    ViewData["Title"] = "Nouvelle dépense";
+}
+
+<div class="card card-pad form-card" style="max-width: 680px;">
+    <h4 class="mb-4">Ajouter une dépense</h4>
+    <form asp-action="Create">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Category" class="form-label"></label>
+                <select asp-for="Category" class="form-select" asp-items="@(Expense.Categories.Select(c => new SelectListItem(c, c)))"></select>
+                <span asp-validation-for="Category" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="CarId" class="form-label"></label>
+                <select asp-for="CarId" class="form-select" asp-items="ViewBag.CarId">
+                    <option value="">Dépense générale (aucun véhicule)</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Amount" class="form-label"></label>
+                <input asp-for="Amount" class="form-control" />
+                <span asp-validation-for="Amount" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="ExpenseDate" class="form-label"></label>
+                <input asp-for="ExpenseDate" type="date" class="form-control" />
+                <span asp-validation-for="ExpenseDate" class="text-danger"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="Description" class="form-label"></label>
+                <input asp-for="Description" class="form-control" placeholder="Ex : Vidange + filtres" />
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+            <a asp-action="Index" class="btn btn-light-soft">Annuler</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,22 @@
+@model Car
+@{
+    ViewData["Title"] = "Supprimer le véhicule";
+}
+
+<div class="card form-card" style="max-width: 520px;">
+    <div class="photo-wrap"><img src="@Model.ImageUrl" class="big-photo" alt="@Model.Model" style="max-height: 220px;" /></div>
+    <div class="card-pad">
+        <h4 class="text-danger">Supprimer ce véhicule ?</h4>
+        @if (ViewBag.ErrorMessage != null)
+        {
+            <div class="alert alert-warning">@ViewBag.ErrorMessage</div>
+        }
+        <p class="mb-1 fw-semibold">@Model.Brand @Model.Model (@Model.Year)</p>
+        <p class="text-muted">Matricule : @Model.RegistrationNumber</p>
+        <form asp-action="Delete" class="d-flex gap-2">
+            <input type="hidden" asp-for="CarId" />
+            <button type="submit" class="btn btn-danger">Confirmer la suppression</button>
+            <a asp-action="Index" class="btn btn-light-soft">Annuler</a>
+        </form>
+    </div>
+</div>
